@@ -1,0 +1,54 @@
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+.assistant-page {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    /* background-color: #000; */
+    width: 100vw;
+    height: 100vh;
+    min-height: 100vh;
+}
+.avatar-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    min-width: 100vw;
+    min-height: 100vh;
+    z-index: 0;
+    overflow: hidden;
+    background-image: url('/img/background.webp?url');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+#avatar-viewer,
+#avatar-viewer > *,
+.avatar-container {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    min-width: 100vw;
+    min-height: 100vh;
+    overflow: hidden;
+}
+.avatar-bg {
+    display: none;
+}
+.avatar-canvas-el {
+    position: fixed;
+    inset: 0;
+    /* opacity: 0.5; */
+    display: block;
+    width: 100vw !important;
+    height: 100vh !important;
+    min-width: 100vw !important;
+    min-height: 100vh !important;
+    z-index: 1;
+}

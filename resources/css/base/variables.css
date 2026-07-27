@@ -1,0 +1,52 @@
+:root {
+    /* Warna utama - hijau emerald khas islami/BSI */
+    --color-primary: #0a6e4f;
+    --color-primary-rgb: 10, 110, 79;
+    --color-primary-dark: #074a35;
+    --color-primary-light: #e6f4ef;
+    --color-primary-light-rgb: 230, 244, 239;
+
+    /* Aksen emas - sentuhan islami premium, dipakai tipis/jarang */
+    --color-accent: #c9a23f;
+    --color-accent-rgb: 201, 162, 63;
+    --color-accent-light: #f5ecd5;
+    --color-accent-dark: #8a6b1f;
+
+    /* Warna teks */
+    --color-text-dark: #1a1f1d;
+    --color-text-muted: #6b7570;
+    --color-icon-muted: #8a8f8d;
+
+    /* Warna netral */
+    --color-white: #ffffff;
+    --color-white-rgb: 255, 255, 255;
+    --color-bg-light: #f7f9f8;
+    --color-border: #e1e5e3;
+    --color-input-bg: #f3f4f3;
+
+    /* Warna status */
+    --color-error-bg: #fdecec;
+    --color-error-text: #c0392b;
+    --color-success-bg: #e8f5e9;
+    --color-success-text: #2e7d32;
+
+    --color-google-border: #747775;
+    --color-google-text: #1f1f1f;
+    --color-google-overlay: #303030;
+    --color-google-shadow-1: rgba(60, 64, 67, 0.30);
+    --color-google-shadow-2: rgba(60, 64, 67, 0.15);
+
+    /* Tipografi */
+    --font-base: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* Spacing & radius konsisten */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+
+    /* Shadow halus, ala Apple */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.22);
+}
+

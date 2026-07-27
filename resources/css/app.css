@@ -1,0 +1,18 @@
+@import 'base/fonts.css';
+@import 'base/reset.css';
+@import 'base/variables.css';
+@import 'components/avatar.css';
+@import 'components/navbar.css';
+@import 'pages/home.css';
+@import 'pages/assistant.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
