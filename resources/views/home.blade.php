@@ -158,7 +158,7 @@
         <div class="footer-inner">
             <div class="footer-left">
                 <p class="footer-copy">
-                    &copy; {{ date('Y') }} Made by Ghi with ❤️
+                    &copy; {{ date('Y') }} Made by Ghi with Love
                 </p>
                 {{-- <p class="footer-made">
                     Made by <span>Ghi</span> with <span class="footer-love">♥</span>

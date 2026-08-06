@@ -9,7 +9,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active.session'])->group(function () {
     Route::post('/chat', [ChatController::class, 'send']);
     Route::post('/tts', [TtsController::class, 'synthesize']);
 });

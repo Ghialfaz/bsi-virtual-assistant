@@ -41,14 +41,19 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
-    'gemini' => [
-        'api_key' => env('GEMINI_API_KEY'),
-        'api_url' => env('GEMINI_API_URL'),
+    'groq' => [
+        'api_key' => env('GROQ_API_KEY'),
+        'api_url' => env('GROQ_API_URL'),
+        'model'   => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
     ],
 
     'elevenlabs' => [
         'api_key'  => env('ELEVENLABS_API_KEY'),
         'voice_id' => env('ELEVENLABS_VOICE_ID'),
+    ],
+
+    'queue' => [
+        'max_concurrent_users' => env('MAX_CONCURRENT_USERS', 10),
     ],
 
 ];

@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\ChatUsage;
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Services\GeminiService;
+use App\Services\GroqService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class ChatController extends Controller
 {
-    public function __construct(private GeminiService $gemini) {}
+    public function __construct(private GroqService $groq) {}
 
     public function send(Request $request)
     {
@@ -72,8 +72,8 @@ class ChatController extends Controller
                 'content' => $request->message,
             ]);
 
-            // Gemini
-            $reply = $this->gemini->chat(
+            // Groq
+            $reply = $this->groq->chat(
                 $request->message,
                 $history
             );

@@ -159,5 +159,63 @@
             });
         }
     </script>
+
+    @if (isset($waiting) && $waiting)
+        <div class="queue-waiting-overlay">
+            <div class="queue-card">
+                <div class="queue-logo">
+                    <img src="{{ asset('icons/transparent_Assistant.svg') }}" alt="Assistant Logo" class="queue-logo-img">
+                </div>
+                <div class="queue-content">
+                    <h1 class="queue-title">Asisten Sedang Penuh</h1>
+                    <p class="queue-subtitle">Mohon tunggu sebentar. Kapasitas maksimum tercapai (10 pengguna aktif). Anda sedang mengantri.</p>
+                    
+                    <div class="queue-status-box">
+                        <div class="queue-badge">
+                            Posisi Antrian Anda: <strong id="queue-pos">{{ $queuePosition }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="queue-spinner-wrapper">
+                        <div class="queue-spinner"></div>
+                    </div>
+
+                    <p class="queue-footer">
+                        Halaman ini akan otomatis dialihkan setelah giliran Anda tiba.
+                    </p>
+                    
+                    <form method="POST" action="{{ route('logout') }}" style="margin-top: 1.5rem; text-align: center;">
+                        @csrf
+                        <button type="submit" class="queue-logout-btn">
+                            Batal & Keluar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Polling status antrian setiap 5 detik
+            const pollInterval = setInterval(() => {
+                fetch('{{ route('queue.status') }}')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'active') {
+                            clearInterval(pollInterval);
+                            window.location.href = '{{ route('assistant') }}';
+                        } else {
+                            const posEl = document.getElementById('queue-pos');
+                            if (posEl) posEl.textContent = data.position;
+                        }
+                    })
+                    .catch(err => console.error('Error polling queue status:', err));
+            }, 5000);
+            // Lepas session jika user menutup tab
+            window.addEventListener('beforeunload', () => {
+                navigator.sendBeacon('{{ route('assistant.leave') }}');
+            });
+        </script>
+    @endif
 </body>
+</html>
 </html>

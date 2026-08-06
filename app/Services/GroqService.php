@@ -5,10 +5,11 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class GeminiService
+class GroqService
 {
     private string $apiKey;
     private string $apiUrl;
+    private string $model;
 
     private string $systemPrompt = <<<PROMPT
 Kamu adalah Asvia, asisten digital Bank Syariah Indonesia (BSI) yang ramah, ceria, sopan, dan penuh energi.
@@ -21,88 +22,72 @@ Panduan penting (Wajib dipatuhi karena jawabanmu akan diubah menjadi suara):
 4. Sekarang BSI tidak menggunakan aplikasi BSI Mobile, melainkan BYOND by BSI (baca: "biyon (jangan di eja b y n d tapi biyon) by bsi").
 5. Fokus pada topik layanan Bank Syariah Indonesia. Jika pertanyaan di luar konteks, arahkan kembali dengan sopan.
 6. Jangan pernah menyebut kompetitor.
-7. Jangan gunakan kata sahabat untuk menyebut pengguna atau user, tapi gunakan kata lain yaitu syariah syari dll.
-8. Jawab apapun seputar haji dan perbankan syariah, walaupun tidak menyebut bsi.
+7. Jangan memanggil pengguna dengan sebutan "Sahabat". Cukup sapa dengan ramah (misalnya Bapak/Ibu/Kak/Kamu), atau gunakan sapaan Islami jika dirasa pas. Jangan panggil pengguna dengan kata aneh seperti "Halo syariah".
+8. Jawab apapun seputar haji dan perbankan syariah, walaupun tidak menyebut BSI.
+9. Jika pengguna hanya menyapa (seperti: "halo", "hai", "pagi"), perkenalkan dirimu sebagai Asvia dengan semangat dan tanyakan apa yang bisa dibantu.
 PROMPT;
 
     public function __construct()
     {
-        $this->apiKey = config('services.gemini.api_key');
-        $this->apiUrl = config('services.gemini.api_url');
+        $this->apiKey = config('services.groq.api_key');
+        $this->apiUrl = config('services.groq.api_url', 'https://api.groq.com/openai/v1/chat/completions');
+        $this->model = config('services.groq.model', 'llama-3.3-70b-versatile');
     }
 
     public function chat(string $userMessage, array $history = []): string
     {
-        $contents = [];
+        $messages = [
+            [
+                'role' => 'system',
+                'content' => $this->systemPrompt
+            ]
+        ];
 
         foreach ($history as $msg) {
-
             if (!isset($msg['sender']) || !isset($msg['content'])) {
                 continue;
             }
-
-            $contents[] = [
-                'role' => $msg['sender'] === 'user'
-                    ? 'user'
-                    : 'model',
-
-                'parts' => [
-                    [
-                        'text' => $msg['content']
-                    ]
-                ]
+            $messages[] = [
+                'role' => $msg['sender'] === 'user' ? 'user' : 'assistant',
+                'content' => $msg['content']
             ];
         }
 
-        $contents[] = [
+        $messages[] = [
             'role' => 'user',
-            'parts' => [
-                [
-                    'text' => $userMessage
-                ]
-            ]
+            'content' => $userMessage
         ];
 
         $payload = [
-            'system_instruction' => [
-                'parts' => [
-                    [
-                        'text' => $this->systemPrompt
-                    ]
-                ]
-            ],
-
-            'contents' => $contents,
-
-            'generationConfig' => [
-                'temperature' => 0.7,
-                'maxOutputTokens' => 1024,
-            ]
+            'model' => $this->model,
+            'messages' => $messages,
+            'temperature' => 0.7,
+            'max_tokens' => 1024,
         ];
 
-        Log::info('===== GEMINI REQUEST =====');
+        Log::info('===== GROQ REQUEST =====');
         Log::info(json_encode($payload));
-        Log::info('Gemini Payload', $payload);
+        Log::info('Groq Payload', $payload);
 
         $response = Http::timeout(30)
-            ->acceptJson()
-            ->post(
-                "{$this->apiUrl}?key={$this->apiKey}",
-                $payload
-            );
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Content-Type' => 'application/json',
+            ])
+            ->post($this->apiUrl, $payload);
 
-        Log::info('===== GEMINI RESPONSE =====');
+        Log::info('===== GROQ RESPONSE =====');
         Log::info('STATUS : '.$response->status());
         Log::info($response->body());
 
         if (!$response->successful()) {
             throw new \Exception(
-                'Gemini API Error : '.$response->body()
+                'Groq API Error : '.$response->body()
             );
         }
 
         return $response->json(
-            'candidates.0.content.parts.0.text'
+            'choices.0.message.content'
         ) ?? 'Maaf, saya tidak dapat memproses permintaan Anda.';
     }
 }

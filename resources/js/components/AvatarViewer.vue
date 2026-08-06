@@ -471,17 +471,49 @@ function applyIdlePose(vrm) {
 
     /*
     |--------------------------------------------------------------------------
+    | FINGERS (RELAXED POSE)
+    |--------------------------------------------------------------------------
+    */
+    const fingers = ['Thumb', 'Index', 'Middle', 'Ring', 'Little']
+    const parts = ['Proximal', 'Intermediate', 'Distal']
+
+    const applyFingerCurl = (side, curlAmount) => {
+        fingers.forEach(finger => {
+            parts.forEach(part => {
+                const boneName = VRMHumanBoneName[`${side}${finger}${part}`]
+                if (boneName) {
+                    const bone = humanoid.getNormalizedBoneNode(boneName)
+                    if (bone) {
+                        if (finger === 'Thumb') {
+                            // Jempol menekuk sedikit ke dalam
+                            bone.rotation.y = side === 'Left' ? -0.1 : 0.1
+                            bone.rotation.z = side === 'Left' ? -0.15 : 0.15
+                        } else {
+                            // Jari lain menekuk natural
+                            bone.rotation.z = side === 'Left' ? curlAmount : -curlAmount
+                            // Menambahkan sedikit offset X agar ujung jari lebih merapat ke tengah
+                            bone.rotation.x = side === 'Left' ? 0.02 : -0.02
+                        }
+                    }
+                }
+            })
+        })
+    }
+
+    // Terapkan tekukan (curl) sekitar 10-15 derajat (0.15 - 0.25 radian)
+    applyFingerCurl('Left', 0.2)
+    applyFingerCurl('Right', 0.2)
+
+    /*
+    |--------------------------------------------------------------------------
     | HEAD
     |--------------------------------------------------------------------------
     */
 
     if (head) {
-
         head.rotation.x = 0.025
         head.rotation.y = 0
-
     }
-
 
     vrm.update(0)
 
@@ -867,6 +899,11 @@ function updateIdleAnimation(
             VRMHumanBoneName.Head
         )
 
+    const hips =
+        getBone(
+            VRMHumanBoneName.Hips
+        )
+
 
     const leftUpperArm =
         getBone(
@@ -894,73 +931,45 @@ function updateIdleAnimation(
 
     /*
     |--------------------------------------------------------------------------
-    | BREATHING
+    | BREATHING & VTUBER SWAY (WEIGHT SHIFT)
     |--------------------------------------------------------------------------
     */
 
-    const breathing =
-        Math.sin(
-            elapsed * 1.8
-        )
+    const breathing = Math.sin(elapsed * 1.8)
+    const sway = Math.sin(elapsed * 0.6) // Ayunan tubuh lambat ke kiri-kanan
 
+    if (hips) {
+        hips.rotation.z = sway * 0.02
+        hips.rotation.y = sway * 0.04
+    }
 
     if (chest) {
-
-        chest.rotation.x =
-            0.025 +
-            breathing * 0.012
-
-        chest.rotation.y =
-            breathing * 0.006
-
+        chest.rotation.x = 0.025 + breathing * 0.02
+        chest.rotation.y = breathing * 0.006
+        chest.rotation.z = -sway * 0.015
     }
-
 
     if (spine) {
-
-        spine.rotation.x =
-            0.015 +
-            breathing * 0.004
-
+        spine.rotation.x = 0.015 + breathing * 0.008
+        spine.rotation.z = -sway * 0.01
     }
-
 
     /*
     |--------------------------------------------------------------------------
-    | HEAD
+    | HEAD & NECK
     |--------------------------------------------------------------------------
+    | Kepala dimiringkan mengikuti ayunan badan agar terlihat cute/natural
     */
 
     if (head) {
-
-        head.rotation.y =
-            Math.sin(
-                elapsed * 0.45
-            ) * 0.025
-
-
-        head.rotation.x =
-            0.025 +
-            Math.sin(
-                elapsed * 0.7
-            ) * 0.008
-
+        head.rotation.y = Math.sin(elapsed * 0.45) * 0.025 + (sway * 0.03)
+        head.rotation.x = 0.025 + Math.sin(elapsed * 0.7) * 0.008
+        head.rotation.z = sway * 0.04
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | NECK
-    |--------------------------------------------------------------------------
-    */
-
     if (neck) {
-
-        neck.rotation.y =
-            Math.sin(
-                elapsed * 0.35
-            ) * 0.015
-
+        neck.rotation.y = Math.sin(elapsed * 0.35) * 0.015
+        neck.rotation.z = sway * 0.02
     }
 
 
@@ -971,36 +980,13 @@ function updateIdleAnimation(
     */
 
     if (leftUpperArm) {
-
-        leftUpperArm.rotation.x =
-            0.12 +
-            Math.sin(
-                elapsed * 0.8
-            ) * 0.015
-
-        leftUpperArm.rotation.z =
-            1.1 +
-            Math.sin(
-                elapsed * 0.6
-            ) * 0.012
-
+        leftUpperArm.rotation.x = 0.12 + Math.sin(elapsed * 0.8) * 0.04
+        leftUpperArm.rotation.z = 1.1 + Math.sin(elapsed * 0.6) * 0.03
     }
 
-
     if (rightUpperArm) {
-
-        rightUpperArm.rotation.x =
-            0.12 +
-            Math.sin(
-                elapsed * 0.85
-            ) * 0.015
-
-        rightUpperArm.rotation.z =
-            -1.1 +
-            Math.sin(
-                elapsed * 0.65
-            ) * 0.012
-
+        rightUpperArm.rotation.x = 0.12 + Math.sin(elapsed * 0.85) * 0.04
+        rightUpperArm.rotation.z = -1.1 + Math.sin(elapsed * 0.65) * 0.03
     }
 
 
@@ -1202,33 +1188,26 @@ function updateSpeakingAnimation(
     |--------------------------------------------------------------------------
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | RIGHT ARM (Waving Gesture)
+    |--------------------------------------------------------------------------
+    | Mengangkat tangan kanan dan melambaikannya dengan cepat ke kiri dan kanan.
+    */
+
+    const wavePhase = Math.sin(elapsed * 10) // Kecepatan melambai
+
     if (rightUpperArm) {
-
-        rightUpperArm.rotation.z =
-            -1.1 -
-            gestureSmooth * 0.18
-
-
-        rightUpperArm.rotation.x =
-            0.12 +
-            gestureSmooth * 0.08
-
+        // Angkat bahu ke atas menyamping (mendekati 0.2)
+        rightUpperArm.rotation.z = -1.1 + (gestureSmooth * 1.3)
+        rightUpperArm.rotation.x = 0.12 + (gestureSmooth * 0.2)
     }
-
 
     if (rightLowerArm) {
-
-        rightLowerArm.rotation.z =
-            -0.2 -
-            gestureSmooth * 0.12
-
-
-        rightLowerArm.rotation.x =
-            0.05 +
-            gestureSmooth * 0.25
-
+        // Tekuk siku ke atas, dan berikan ayunan pada sumbu X untuk melambai
+        rightLowerArm.rotation.z = -0.2 - (gestureSmooth * 1.8)
+        rightLowerArm.rotation.x = 0.05 + (gestureSmooth * wavePhase * 0.5)
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -1237,64 +1216,31 @@ function updateSpeakingAnimation(
     */
 
     if (rightHand) {
-
-        rightHand.rotation.z =
-            -0.08 +
-            Math.sin(
-                elapsed * 3
-            ) * 0.08
-
+        // Telapak tangan menghadap depan dan ikut bergerak mengikuti lambaian
+        rightHand.rotation.z = -0.08 + (gestureSmooth * 0.3)
+        rightHand.rotation.y = gestureSmooth * 0.6
+        rightHand.rotation.x = gestureSmooth * wavePhase * 0.3
     }
-
 
     /*
     |--------------------------------------------------------------------------
-    | LEFT ARM
+    | LEFT ARM (Relaxed / Idle)
     |--------------------------------------------------------------------------
+    | Tangan kiri dibiarkan rileks di bawah (menggunakan animasi idle).
     */
 
     if (leftUpperArm) {
-
-        leftUpperArm.rotation.z =
-            1.1 +
-            (1 - gestureSmooth) * 0.12
-
-
-        leftUpperArm.rotation.x =
-            0.12 +
-            (1 - gestureSmooth) * 0.05
-
+        leftUpperArm.rotation.x = 0.12 + Math.sin(elapsed * 0.8) * 0.04
+        leftUpperArm.rotation.z = 1.1 + Math.sin(elapsed * 0.6) * 0.03
     }
-
 
     if (leftLowerArm) {
-
-        leftLowerArm.rotation.z =
-            0.2 +
-            (1 - gestureSmooth) * 0.08
-
-
-        leftLowerArm.rotation.x =
-            0.05 +
-            (1 - gestureSmooth) * 0.18
-
+        leftLowerArm.rotation.z = 0.2 + Math.sin(elapsed * 0.7) * 0.01
+        leftLowerArm.rotation.x = 0.05 + Math.sin(elapsed * 0.7) * 0.01
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | LEFT HAND
-    |--------------------------------------------------------------------------
-    */
-
     if (leftHand) {
-
-        leftHand.rotation.z =
-            0.08 +
-            Math.sin(
-                elapsed * 2.7
-            ) * 0.06
-
+        leftHand.rotation.z = 0.08 + Math.sin(elapsed * 2.7) * 0.06
     }
 
 }
